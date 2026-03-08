@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const importItemSchema = new mongoose.Schema({
   material: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Product",
+    ref: "Product", // tham chiếu đúng model vật liệu
     required: true,
   },
   quantity: {

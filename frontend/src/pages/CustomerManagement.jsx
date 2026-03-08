@@ -1,104 +1,224 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import axios from "../utils/axiosConfig";
 
 function CustomerManagement() {
+
   const [customers, setCustomers] = useState([]);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
 
-  // =============================
-  // LOAD DATA
-  // =============================
+  const [editingId, setEditingId] = useState(null);
+
+  /* ================= LOAD DATA ================= */
+
   const loadData = async () => {
+
     try {
-      const res = await api.get("/customers");
+
+      const res = await axios.get("/customers");
+
       setCustomers(res.data);
+
     } catch (error) {
+
       console.error("Lỗi load khách hàng:", error);
+
+      alert("Không tải được danh sách khách hàng");
+
     }
+
   };
 
   useEffect(() => {
+
     loadData();
+
   }, []);
 
-  // =============================
-  // CREATE
-  // =============================
-  const handleCreate = async () => {
-    try {
-      if (!name || !phone) {
-        alert("Vui lòng nhập đủ thông tin");
-        return;
-      }
+  /* ================= CREATE / UPDATE ================= */
 
-      await api.post("/customers", {
+  const handleSave = async () => {
+
+    if (!name || !phone) {
+
+      alert("Vui lòng nhập đủ thông tin");
+
+      return;
+
+    }
+
+    try {
+
+      const payload = {
         name,
         phone,
         address,
-      });
+      };
 
-      setName("");
-      setPhone("");
-      setAddress("");
+      if (editingId) {
+
+        await axios.put(`/customers/${editingId}`, payload);
+
+      } else {
+
+        await axios.post("/customers", payload);
+
+      }
+
+      resetForm();
 
       loadData();
+
     } catch (error) {
-      console.error("Lỗi thêm khách hàng:", error);
-      alert("Bạn có thể chưa đăng nhập hoặc không phải admin");
+
+      console.error("Lỗi lưu khách hàng:", error);
+
+      alert("Không thể lưu khách hàng");
+
     }
+
   };
 
-  // =============================
-  // DELETE
-  // =============================
+  /* ================= DELETE ================= */
+
   const handleDelete = async (id) => {
+
+    if (!window.confirm("Xóa khách hàng này?")) return;
+
     try {
-      await api.delete(`/customers/${id}`);
+
+      await axios.delete(`/customers/${id}`);
+
       loadData();
+
     } catch (error) {
+
       console.error("Lỗi xóa:", error);
+
+      alert("Không thể xóa khách hàng");
+
     }
+
+  };
+
+  /* ================= EDIT ================= */
+
+  const handleEdit = (c) => {
+
+    setEditingId(c._id);
+
+    setName(c.name);
+
+    setPhone(c.phone);
+
+    setAddress(c.address || "");
+
+  };
+
+  const resetForm = () => {
+
+    setEditingId(null);
+
+    setName("");
+
+    setPhone("");
+
+    setAddress("");
+
   };
 
   return (
+
     <div style={{ padding: 20 }}>
-      <h2>Quản lý khách hàng</h2>
 
-      <input
-        placeholder="Tên khách hàng"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      <h2>👤 Quản lý khách hàng</h2>
 
-      <input
-        placeholder="Số điện thoại"
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
-      />
+      {/* ===== FORM ===== */}
 
-      <input
-        placeholder="Địa chỉ"
-        value={address}
-        onChange={(e) => setAddress(e.target.value)}
-      />
+      <div style={{ marginBottom: 12 }}>
 
-      <button onClick={handleCreate}>Thêm khách hàng</button>
+        <input
+          placeholder="Tên khách hàng"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+
+        <input
+          placeholder="Số điện thoại"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          style={{ marginLeft: 8 }}
+        />
+
+        <input
+          placeholder="Địa chỉ"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          style={{ marginLeft: 8 }}
+        />
+
+        <button onClick={handleSave} style={{ marginLeft: 8 }}>
+
+          {editingId ? "Cập nhật" : "Thêm khách hàng"}
+
+        </button>
+
+        {editingId && (
+
+          <button onClick={resetForm} style={{ marginLeft: 4 }}>
+            Hủy
+          </button>
+
+        )}
+
+      </div>
 
       <hr />
 
+      {/* ===== CUSTOMER LIST ===== */}
+
       <ul>
-        {customers.map((c) => (
-          <li key={c._id}>
-            {c.name} - {c.phone} - {c.address}
-            <button onClick={() => handleDelete(c._id)}>Xóa</button>
-          </li>
-        ))}
+
+        {customers.length === 0 ? (
+
+          <p>Chưa có khách hàng</p>
+
+        ) : (
+
+          customers.map((c) => (
+
+            <li key={c._id}>
+
+              {c.name} - {c.phone} - {c.address}
+
+              <button
+                style={{ marginLeft: 8 }}
+                onClick={() => handleEdit(c)}
+              >
+                Sửa
+              </button>
+
+              <button
+                style={{ marginLeft: 4 }}
+                onClick={() => handleDelete(c._id)}
+              >
+                Xóa
+              </button>
+
+            </li>
+
+          ))
+
+        )}
+
       </ul>
+
     </div>
+
   );
+
 }
 
 export default CustomerManagement;

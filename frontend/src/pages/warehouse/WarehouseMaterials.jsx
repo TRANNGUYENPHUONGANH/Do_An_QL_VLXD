@@ -5,7 +5,7 @@ function WarehouseMaterials() {
   const [materials, setMaterials] = useState([]);
 
   const fetchData = async () => {
-    const res = await api.get("/materials");
+    const res = await api.get("/products");
     setMaterials(res.data);
   };
 

@@ -7,25 +7,35 @@ const Order = require("../models/Order");
 // =======================
 exports.getDashboardReport = async (req, res) => {
   try {
+
     const totalProducts = await Product.countDocuments();
     const totalCategories = await Category.countDocuments();
     const totalOrders = await Order.countDocuments();
 
-    // Chỉ tính doanh thu đơn đã duyệt
-    const orders = await Order.find({ status: "Approved" });
+    // tính tổng doanh thu trực tiếp từ MongoDB
+    const revenue = await Order.aggregate([
+      {
+        $match: { status: "paid" }
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: "$totalAmount" }
+        }
+      }
+    ]);
 
-    let totalRevenue = 0;
-    orders.forEach((order) => {
-      totalRevenue += order.totalAmount || 0;
-    });
+    const totalRevenue = revenue.length > 0 ? revenue[0].totalRevenue : 0;
 
     res.json({
       totalProducts,
       totalCategories,
       totalOrders,
-      totalRevenue,
+      totalRevenue
     });
+
   } catch (error) {
+    console.error("REPORT ERROR:", error);
     res.status(500).json({ message: "Lỗi thống kê" });
   }
 };
@@ -35,7 +45,7 @@ exports.getDashboardReport = async (req, res) => {
 // =======================
 exports.getRevenue = async (req, res) => {
   try {
-    const { type } = req.query; // day / month / year
+    const { type } = req.query;
 
     let groupFormat;
 
@@ -50,14 +60,15 @@ exports.getRevenue = async (req, res) => {
 
     const revenue = await Order.aggregate([
       {
-        $match: { status: "Approved" }, // chỉ tính đơn đã duyệt
+        // chỉ tính đơn đã thanh toán
+        $match: { status: "paid" },
       },
       {
         $group: {
           _id: {
             $dateToString: {
               format: groupFormat,
-              date: "$createdAt", // dùng createdAt của Order
+              date: "$createdAt",
             },
           },
           total: { $sum: "$totalAmount" },
@@ -72,6 +83,7 @@ exports.getRevenue = async (req, res) => {
     res.status(500).json({ message: "Lỗi server" });
   }
 };
+
 // =======================
 // BÁO CÁO DOANH THU CÁ NHÂN (STAFF)
 // =======================
@@ -82,7 +94,10 @@ exports.personalReport = async (req, res) => {
       status: "paid",
     });
 
-    const totalRevenue = orders.reduce((sum, o) => sum + o.totalAmount, 0);
+    const totalRevenue = orders.reduce(
+      (sum, o) => sum + (o.totalAmount || 0),
+      0
+    );
 
     res.json({
       totalOrders: orders.length,

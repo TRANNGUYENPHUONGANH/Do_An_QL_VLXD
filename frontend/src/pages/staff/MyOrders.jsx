@@ -1,59 +1,105 @@
 import { useEffect, useState } from "react";
-import axios from "../../utils/axiosConfig"; // 🔥 dùng axiosConfig
+import axios from "../../utils/axiosConfig";
 
 function MyOrders() {
   const [orders, setOrders] = useState([]);
 
-  // 🔥 LẤY DANH SÁCH ĐƠN
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const res = await axios.get("/orders/my");
-        setOrders(res.data);
-      } catch (error) {
-        console.error("Lỗi lấy đơn hàng:", error);
-      }
-    };
+  // ================= LOAD ORDERS =================
+  const fetchOrders = async () => {
+    try {
+      const res = await axios.get("/orders/my");
+      setOrders(res.data);
+    } catch (error) {
+      console.error("Lỗi lấy đơn hàng:", error);
+    }
+  };
 
+  useEffect(() => {
     fetchOrders();
   }, []);
 
-  // 🔥 GỬI DUYỆT ĐƠN
+  // ================= SUBMIT ORDER =================
   const submitOrder = async (id) => {
+    if (!window.confirm("Bạn chắc chắn muốn gửi duyệt đơn này?")) return;
+
     try {
       await axios.put(`/orders/submit/${id}`);
-      alert("Đã gửi duyệt!");
 
-      // cập nhật lại danh sách
-      setOrders((prev) =>
-        prev.map((o) => (o._id === id ? { ...o, status: "submitted" } : o)),
-      );
+      alert("Đã gửi duyệt thành công!");
+
+      fetchOrders();
     } catch (error) {
       console.error("Lỗi gửi duyệt:", error);
       alert("Không thể gửi duyệt!");
     }
   };
 
+  // ================= STATUS COLOR =================
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "processing":
+        return "gray";
+      case "pending":
+        return "orange";
+      case "approved":
+        return "green";
+      case "paid":
+        return "blue";
+      case "cancelled":
+        return "red";
+      default:
+        return "black";
+    }
+  };
+
   return (
-    <div>
-      <h2>Đơn của tôi</h2>
+    <div style={{ padding: 20 }}>
+      <h2>Đơn hàng của tôi</h2>
 
-      {orders.length === 0 && <p>Chưa có đơn hàng</p>}
+      {orders.length === 0 ? (
+        <p>Chưa có đơn hàng</p>
+      ) : (
+        <table border="1" cellPadding="10" width="100%">
+          <thead>
+            <tr>
+              <th>Khách hàng</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
 
-      {orders.map((o) => (
-        <div
-          key={o._id}
-          style={{ border: "1px solid #ccc", padding: 10, marginBottom: 10 }}
-        >
-          <p>Khách: {o.customerName}</p>
-          <p>Tổng: {o.totalAmount}đ</p>
-          <p>Trạng thái: {o.status}</p>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o._id}>
+                <td>{o.customerName}</td>
 
-          {o.status === "processing" && (
-            <button onClick={() => submitOrder(o._id)}>Gửi duyệt</button>
-          )}
-        </div>
-      ))}
+                <td>{o.totalAmount} đ</td>
+
+                <td style={{ color: getStatusColor(o.status), fontWeight: "bold" }}>
+                  {o.status}
+                </td>
+
+                <td>
+                  {o.status === "processing" && (
+                    <button onClick={() => submitOrder(o._id)}>
+                      Gửi duyệt
+                    </button>
+                  )}
+
+                  {o.status === "pending" && <span>Đang chờ admin duyệt</span>}
+
+                  {o.status === "approved" && <span>Đã được duyệt</span>}
+
+                  {o.status === "paid" && <span>Đã thanh toán</span>}
+
+                  {o.status === "cancelled" && <span>Đơn bị từ chối</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

@@ -14,11 +14,11 @@ const materialSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    stock: {
+    // Sử dụng "quantity" thống nhất với toàn bộ codebase
+    quantity: {
       type: Number,
       default: 0,
     },
-    // 🔥 THÊM PHẦN NÀY
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",

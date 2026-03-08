@@ -11,14 +11,29 @@ const {
 const { protect, authorizeRoles } = require("../middlewares/auth.middleware");
 
 // ==========================
-// STAFF
+// STAFF + WAREHOUSE
 // ==========================
 
-router.post("/checkin", protect, authorizeRoles("staff"), checkIn);
+router.post(
+  "/checkin",
+  protect,
+  authorizeRoles("staff", "warehouse"),
+  checkIn,
+);
 
-router.post("/checkout", protect, authorizeRoles("staff"), checkOut);
+router.post(
+  "/checkout",
+  protect,
+  authorizeRoles("staff", "warehouse"),
+  checkOut,
+);
 
-router.get("/my", protect, authorizeRoles("staff"), getMyAttendance);
+router.get(
+  "/my",
+  protect,
+  authorizeRoles("staff", "warehouse"),
+  getMyAttendance,
+);
 
 // ==========================
 // ADMIN + ACCOUNTANT

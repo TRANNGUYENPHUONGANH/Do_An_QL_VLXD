@@ -10,12 +10,27 @@ const {
 const { protect, authorizeRoles } = require("../middlewares/auth.middleware");
 
 // 👷 Warehouse tạo phiếu (KHÔNG cộng tồn)
-router.post("/", protect, authorizeRoles("warehouse"), createImport);
+router.post(
+  "/",
+  protect,
+  authorizeRoles("warehouse"),
+  createImport
+);
 
 // 👨‍💼 Admin duyệt phiếu (mới cộng tồn)
-router.put("/approve/:id", protect, authorizeRoles("admin"), approveImport);
+router.put(
+  "/approve/:id",
+  protect,
+  authorizeRoles("admin"),
+  approveImport
+);
 
 // 📋 Xem danh sách phiếu
-router.get("/", protect, getAllImports);
+router.get(
+  "/",
+  protect,
+  authorizeRoles("admin", "warehouse"),
+  getAllImports
+);
 
 module.exports = router;

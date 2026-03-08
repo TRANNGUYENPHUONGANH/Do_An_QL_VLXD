@@ -63,7 +63,7 @@ exports.deleteMaterial = async (req, res) => {
 
 exports.createMaterial = async (req, res) => {
   try {
-    const { name, price, unit, quantity } = req.body;
+    const { name, price, unit, quantity, category } = req.body;
 
     // 1. Validate
     if (!name || !price || !unit || quantity == null) {

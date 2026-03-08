@@ -1,7 +1,9 @@
 const Invoice = require("../models/Invoice.model");
 
 exports.totalRevenue = async () => {
+  // chỉ tính doanh thu từ hóa đơn đã thanh toán
   return Invoice.aggregate([
-    { $group: { _id: null, total: { $sum: "$total" } } },
+    { $match: { status: "paid" } },
+    { $group: { _id: null, total: { $sum: "$totalAmount" } } },
   ]);
 };

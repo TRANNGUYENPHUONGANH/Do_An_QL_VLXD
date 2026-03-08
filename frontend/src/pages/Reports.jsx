@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import axios from "../utils/axiosConfig";
 
 function Reports() {
+
   const [data, setData] = useState({
     totalProducts: 0,
     totalCategories: 0,
@@ -9,29 +10,116 @@ function Reports() {
     totalRevenue: 0,
   });
 
-  useEffect(() => {
-    fetchReport();
-  }, []);
+  /* ================= LOAD REPORT ================= */
 
   const fetchReport = async () => {
+
     try {
-      const res = await api.get("/reports/dashboard"); // ✅ ĐÚNG
-      setData(res.data);
+
+      const res = await axios.get("/reports/dashboard");
+
+      console.log("REPORT DATA:", res.data);
+
+      setData({
+        totalProducts: res.data.totalProducts || 0,
+        totalCategories: res.data.totalCategories || 0,
+        totalOrders: res.data.totalOrders || 0,
+        totalRevenue: res.data.totalRevenue || 0,
+      });
+
     } catch (err) {
+
       console.error("Lỗi lấy báo cáo", err);
+
+      alert("Không tải được dữ liệu báo cáo");
+
     }
+
   };
 
-  return (
-    <div>
-      <h2>Thống kê báo cáo</h2>
+  useEffect(() => {
 
-      <p>Tổng vật liệu: {data.totalProducts}</p>
-      <p>Tổng danh mục: {data.totalCategories}</p>
-      <p>Tổng đơn hàng: {data.totalOrders}</p>
-      <p>Tổng doanh thu: {data.totalRevenue} VNĐ</p>
+    fetchReport();
+
+  }, []);
+
+  return (
+
+    <div style={{ padding: 30 }}>
+
+      <h2>📊 Thống kê báo cáo</h2>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4,1fr)",
+          gap: "20px",
+          marginTop: "20px",
+        }}
+      >
+
+        <ReportCard
+          title="Vật liệu"
+          value={data.totalProducts}
+          icon="🧱"
+        />
+
+        <ReportCard
+          title="Danh mục"
+          value={data.totalCategories}
+          icon="📂"
+        />
+
+        <ReportCard
+          title="Đơn hàng"
+          value={data.totalOrders}
+          icon="🧾"
+        />
+
+        <ReportCard
+          title="Doanh thu"
+          value={`${Number(data.totalRevenue).toLocaleString()} VNĐ`}
+          icon="💰"
+        />
+
+      </div>
+
     </div>
+
   );
+
+}
+
+/* ================= CARD COMPONENT ================= */
+
+function ReportCard({ title, value, icon }) {
+
+  return (
+
+    <div
+      style={{
+        background: "white",
+        padding: "20px",
+        borderRadius: "10px",
+        boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+        textAlign: "center",
+      }}
+    >
+
+      <div style={{ fontSize: "30px" }}>
+        {icon}
+      </div>
+
+      <h3>{value}</h3>
+
+      <p style={{ color: "#6b7280" }}>
+        {title}
+      </p>
+
+    </div>
+
+  );
+
 }
 
 export default Reports;

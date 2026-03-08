@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 // Admin
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import ImportApprove from "./pages/admin/ImportApprove";
 
 // Staff
 import StaffDashboard from "./pages/staff/StaffDashboard";
@@ -23,10 +24,14 @@ import StaffAttendance from "./pages/staff/StaffAttendance";
 import WarehouseDashboard from "./pages/warehouse/WarehouseDashboard";
 import WarehouseMaterials from "./pages/warehouse/WarehouseMaterials";
 import ImportCreate from "./pages/warehouse/ImportCreate";
+import WarehouseSalary from "./pages/warehouse/WarehouseSalary";
+import ImportHistory from "./pages/warehouse/ImportHistory";
 
 // Accountant
 import AccountantDashboard from "./pages/accountant/AccountantDashboard";
 import InvoicePage from "./pages/accountant/InvoicePage";
+import AccountantInvoices from "./pages/accountant/AccountantInvoices";
+
 
 // Other pages
 import UserManagement from "./pages/UserManagement";
@@ -40,6 +45,7 @@ import AttendancePage from "./pages/AttendancePage";
 import SalaryPage from "./pages/SalaryPage";
 import InventoryPage from "./pages/InventoryPage";
 import PersonalReport from "./pages/PersonalReport";
+import SystemLog from "./pages/SystemLog";
 
 function App() {
   return (
@@ -54,6 +60,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/imports"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <ImportApprove />
             </ProtectedRoute>
           }
         />
@@ -106,6 +120,31 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/warehouse/import-create"
+          element={
+            <ProtectedRoute allowedRoles={["warehouse"]}>
+              <ImportCreate />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/warehouse/salary"
+          element={
+            <ProtectedRoute allowedRoles={["warehouse"]}>
+              <WarehouseSalary />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/warehouse/attendance"
+          element={
+            <ProtectedRoute allowedRoles={["warehouse"]}>
+              <StaffAttendance />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/warehouse/import-history" element={<ImportHistory />} />
 
         {/* ================= ACCOUNTANT ================= */}
         <Route
@@ -124,6 +163,10 @@ function App() {
               <InvoicePage />
             </ProtectedRoute>
           }
+        />
+        <Route
+          path="/accountant/invoices"
+          element={<AccountantInvoices />}
         />
 
         {/* ================= CHỨC NĂNG CHUNG ================= */}
@@ -167,7 +210,7 @@ function App() {
         <Route
           path="/customers"
           element={
-            <ProtectedRoute allowedRoles={["admin"]}>
+            <ProtectedRoute allowedRoles={["admin", "staff"]}>
               <CustomerManagement />
             </ProtectedRoute>
           }
@@ -176,7 +219,7 @@ function App() {
         <Route
           path="/inventory"
           element={
-            <ProtectedRoute allowedRoles={["admin"]}>
+            <ProtectedRoute allowedRoles={["admin", "staff", "warehouse"]}>
               <InventoryPage />
             </ProtectedRoute>
           }
@@ -185,7 +228,7 @@ function App() {
         <Route
           path="/attendance"
           element={
-            <ProtectedRoute allowedRoles={["staff"]}>
+            <ProtectedRoute allowedRoles={["admin", "accountant"]}>
               <AttendancePage />
             </ProtectedRoute>
           }
@@ -194,7 +237,7 @@ function App() {
         <Route
           path="/salary"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["admin", "accountant"]}>
               <SalaryPage />
             </ProtectedRoute>
           }
@@ -212,7 +255,7 @@ function App() {
         <Route
           path="/suppliers"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <SupplierPage />
             </ProtectedRoute>
           }
@@ -221,8 +264,17 @@ function App() {
         <Route
           path="/imports"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["admin", "warehouse"]}>
               <ImportPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/system-logs"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <SystemLog />
             </ProtectedRoute>
           }
         />

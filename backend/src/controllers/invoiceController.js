@@ -1,4 +1,5 @@
 const Invoice = require("../models/Invoice.model");
+const Order = require("../models/Order");
 
 // Lấy danh sách hóa đơn
 exports.getInvoices = async (req, res) => {
@@ -23,6 +24,11 @@ exports.payInvoice = async (req, res) => {
     invoice.paidAt = new Date();
 
     await invoice.save();
+
+    // Cập nhật trạng thái đơn hàng liên quan (nếu có)
+    if (invoice.order) {
+      await Order.findByIdAndUpdate(invoice.order, { status: "paid" });
+    }
 
     res.json({ message: "Thanh toán thành công" });
   } catch (err) {
