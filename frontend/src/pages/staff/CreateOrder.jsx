@@ -13,7 +13,6 @@ function CreateOrder() {
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
-  // ================= LOAD DATA =================
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -30,7 +29,6 @@ function CreateOrder() {
     fetchData();
   }, []);
 
-  // ================= CHỌN KHÁCH =================
   const handleCustomerChange = (id) => {
     const customer = customers.find((c) => c._id === id);
 
@@ -43,7 +41,6 @@ function CreateOrder() {
     }
   };
 
-  // ================= THÊM VÀO GIỎ =================
   const addToCart = (product) => {
     const existing = cart.find((item) => item._id === product._id);
 
@@ -52,28 +49,25 @@ function CreateOrder() {
         cart.map((item) =>
           item._id === product._id
             ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
+            : item,
+        ),
       );
     } else {
       setCart([...cart, { ...product, quantity: 1 }]);
     }
   };
 
-  // ================= CẬP NHẬT SỐ LƯỢNG =================
   const updateQuantity = (index, value) => {
     const updated = [...cart];
     updated[index].quantity = Number(value);
     setCart(updated);
   };
 
-  // ================= TÍNH TỔNG TIỀN =================
   const totalAmount = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
 
-  // ================= TẠO ĐƠN =================
   const submitOrder = async () => {
     try {
       await axios.post("/orders", {
@@ -102,80 +96,182 @@ function CreateOrder() {
   };
 
   return (
-    <div style={{ padding: 20 }}>
-      <h2>🧾 Tạo Đơn Hàng</h2>
+    <div style={{ padding: 30, background: "#f4f9ff", minHeight: "100vh" }}>
+      <h1 style={{ color: "#1976d2", marginBottom: 20 }}>🧾 Tạo Đơn Hàng</h1>
 
-      {/* ================= CHỌN KHÁCH ================= */}
+      <div style={{ display: "flex", gap: 30, flexWrap: "wrap" }}>
+        {/* ===== KHÁCH HÀNG ===== */}
 
-      <h3>Khách hàng</h3>
+        <div
+          style={{
+            flex: 1,
+            background: "white",
+            padding: 20,
+            borderRadius: 10,
+            boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+            minWidth: 300,
+          }}
+        >
+          <h3 style={{ color: "#1976d2" }}>👤 Khách hàng</h3>
 
-      <select onChange={(e) => handleCustomerChange(e.target.value)}>
-        <option value="">-- Chọn khách hàng --</option>
-
-        {customers.map((c) => (
-          <option key={c._id} value={c._id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-
-      {selectedCustomer && (
-        <div style={{ marginTop: 10 }}>
-          <p>
-            <b>SĐT:</b> {selectedCustomer.phone}
-          </p>
-
-          <p>
-            <b>Địa chỉ:</b> {selectedCustomer.address}
-          </p>
-        </div>
-      )}
-
-      <hr />
-
-      {/* ================= DANH SÁCH VẬT LIỆU ================= */}
-
-      <h3>Danh sách vật liệu</h3>
-
-      {products.map((p) => (
-        <div key={p._id} style={{ marginBottom: 5 }}>
-          {p.name} - {p.price}đ
-          <button
-            style={{ marginLeft: 10 }}
-            onClick={() => addToCart(p)}
+          <select
+            onChange={(e) => handleCustomerChange(e.target.value)}
+            style={{
+              width: "100%",
+              padding: 8,
+              marginTop: 10,
+              borderRadius: 5,
+              border: "1px solid #ccc",
+            }}
           >
-            Thêm
+            <option value="">-- Chọn khách hàng --</option>
+
+            {customers.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+
+          {selectedCustomer && (
+            <div style={{ marginTop: 15 }}>
+              <p>
+                <b>SĐT:</b> {selectedCustomer.phone}
+              </p>
+
+              <p>
+                <b>Địa chỉ:</b> {selectedCustomer.address}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* ===== GIỎ HÀNG ===== */}
+
+        <div
+          style={{
+            flex: 1,
+            background: "white",
+            padding: 20,
+            borderRadius: 10,
+            boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+            minWidth: 300,
+          }}
+        >
+          <h3 style={{ color: "#1976d2" }}>🛒 Giỏ hàng</h3>
+
+          {cart.length === 0 && <p>Chưa có sản phẩm</p>}
+
+          {cart.map((item, index) => (
+            <div
+              key={index}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: 10,
+                alignItems: "center",
+              }}
+            >
+              <span>{item.name}</span>
+
+              <input
+                type="number"
+                value={item.quantity}
+                min="1"
+                style={{
+                  width: 60,
+                  padding: 5,
+                  borderRadius: 5,
+                  border: "1px solid #ccc",
+                }}
+                onChange={(e) => updateQuantity(index, e.target.value)}
+              />
+
+              <span>{item.price}đ</span>
+            </div>
+          ))}
+
+          <hr />
+
+          <h3 style={{ color: "#d32f2f" }}>
+            Tổng tiền: {Number(totalAmount).toLocaleString()}đ
+          </h3>
+
+          <button
+            onClick={submitOrder}
+            style={{
+              marginTop: 10,
+              padding: "10px 20px",
+              background: "#1976d2",
+              color: "white",
+              border: "none",
+              borderRadius: 6,
+              cursor: "pointer",
+              fontSize: 16,
+            }}
+          >
+            Tạo đơn
           </button>
         </div>
-      ))}
+      </div>
 
-      <hr />
+      {/* ===== DANH SÁCH VẬT LIỆU ===== */}
 
-      {/* ================= GIỎ HÀNG ================= */}
+      <div
+        style={{
+          marginTop: 30,
+          background: "white",
+          padding: 20,
+          borderRadius: 10,
+          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h3 style={{ color: "#1976d2" }}>📦 Danh sách vật liệu</h3>
 
-      <h3>🛒 Giỏ hàng</h3>
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            marginTop: 10,
+          }}
+        >
+          <thead>
+            <tr style={{ background: "#1976d2", color: "white" }}>
+              <th style={{ padding: 10 }}>Vật liệu</th>
+              <th style={{ padding: 10 }}>Giá</th>
+              <th style={{ padding: 10 }}>Thao tác</th>
+            </tr>
+          </thead>
 
-      {cart.length === 0 && <p>Chưa có sản phẩm</p>}
+          <tbody>
+            {products.map((p) => (
+              <tr key={p._id} style={{ textAlign: "center" }}>
+                <td style={{ padding: 10 }}>{p.name}</td>
 
-      {cart.map((item, index) => (
-        <div key={index}>
-          {item.name}
+                <td style={{ padding: 10 }}>
+                  {Number(p.price).toLocaleString()}đ
+                </td>
 
-          <input
-            type="number"
-            value={item.quantity}
-            min="1"
-            style={{ width: 60, marginLeft: 10 }}
-            onChange={(e) => updateQuantity(index, e.target.value)}
-          />
-
-          x {item.price}đ
-        </div>
-      ))}
-
-      <h3>Tổng tiền: {totalAmount}đ</h3>
-
-      <button onClick={submitOrder}>Tạo đơn</button>
+                <td>
+                  <button
+                    onClick={() => addToCart(p)}
+                    style={{
+                      background: "#43a047",
+                      color: "white",
+                      border: "none",
+                      padding: "6px 12px",
+                      borderRadius: 5,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Thêm
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

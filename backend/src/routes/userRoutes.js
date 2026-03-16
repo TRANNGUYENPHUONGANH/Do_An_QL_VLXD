@@ -8,14 +8,19 @@ const { protect, authorizeRoles } = require("../middlewares/auth.middleware");
 // ======================================================
 // 1️⃣ LẤY DANH SÁCH USER (ADMIN)
 // ======================================================
-router.get("/", protect, authorizeRoles("admin"), async (req, res) => {
-  try {
-    const users = await User.find().select("-password");
-    res.status(200).json(users);
-  } catch (error) {
-    res.status(500).json({ message: "Lỗi server" });
-  }
-});
+router.get(
+  "/",
+  protect,
+  authorizeRoles("admin", "accountant"),
+  async (req, res) => {
+    try {
+      const users = await User.find().select("-password");
+      res.status(200).json(users);
+    } catch (error) {
+      res.status(500).json({ message: "Lỗi server" });
+    }
+  },
+);
 
 // ======================================================
 // 2️⃣ TẠO TÀI KHOẢN (ADMIN)

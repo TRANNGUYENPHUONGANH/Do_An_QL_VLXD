@@ -23,7 +23,12 @@ const app = express(); // ✅ PHẢI KHAI BÁO TRƯỚC
 
 // 1. Connect database
 connectDB();
-
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
 // 2. Middlewares
 app.use(cors());
 app.use(express.json()); // ⭐ bắt buộc

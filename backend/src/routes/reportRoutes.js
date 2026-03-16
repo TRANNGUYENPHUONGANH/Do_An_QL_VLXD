@@ -8,7 +8,7 @@ const { protect, authorizeRoles } = require("../middlewares/auth.middleware");
 router.get(
   "/dashboard",
   protect,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "accountant"),
   reportController.getDashboardReport,
 );
 

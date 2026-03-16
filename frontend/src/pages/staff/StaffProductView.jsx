@@ -14,13 +14,8 @@ function StaffProductView() {
         const res = await axios.get("/products");
         setProducts(res.data);
 
-        // ✅ LẤY TÊN DANH MỤC (KHÔNG LẤY OBJECT)
         const uniqueCategories = [
-          ...new Set(
-            res.data
-              .map((p) => p.category?.name) // chỉ lấy name
-              .filter(Boolean), // loại bỏ undefined
-          ),
+          ...new Set(res.data.map((p) => p.category?.name).filter(Boolean)),
         ];
 
         setCategories(uniqueCategories);
@@ -32,7 +27,6 @@ function StaffProductView() {
     fetchData();
   }, []);
 
-  // ✅ LỌC SẢN PHẨM
   const filteredProducts = products.filter((p) => {
     const matchName = p.name.toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -43,61 +37,177 @@ function StaffProductView() {
   });
 
   return (
-    <div>
-      <h2>Danh sách vật liệu</h2>
+    <div style={{ padding: 30, background: "#f4f9ff", minHeight: "100vh" }}>
+      {/* TITLE */}
+      <h1 style={{ color: "#1976d2", marginBottom: 20 }}>
+        📦 Danh sách vật liệu
+      </h1>
 
-      {/* 🔎 Tìm kiếm */}
-      <input
-        type="text"
-        placeholder="Tìm theo tên vật liệu..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        style={{ marginRight: 10 }}
-      />
-
-      {/* 📂 Combobox danh mục */}
-      <select
-        value={selectedCategory}
-        onChange={(e) => setSelectedCategory(e.target.value)}
+      {/* DASHBOARD CARD */}
+      <div
+        style={{
+          display: "flex",
+          gap: 20,
+          marginBottom: 25,
+          flexWrap: "wrap",
+        }}
       >
-        <option value="">-- Tất cả danh mục --</option>
-        {categories.map((cat, index) => (
-          <option key={index} value={cat}>
-            {cat}
-          </option>
-        ))}
-      </select>
+        <div
+          style={{
+            background: "#1976d2",
+            color: "white",
+            padding: 20,
+            borderRadius: 10,
+            minWidth: 180,
+            boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+          }}
+        >
+          <h3>Tổng vật liệu</h3>
+          <h2>{products.length}</h2>
+        </div>
 
-      <br />
-      <br />
+        <div
+          style={{
+            background: "#e53935",
+            color: "white",
+            padding: 20,
+            borderRadius: 10,
+            minWidth: 180,
+            boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+          }}
+        >
+          <h3>Sắp hết hàng</h3>
+          <h2>{products.filter((p) => p.quantity < 10).length}</h2>
+        </div>
+      </div>
 
-      <table border="1" cellPadding="8">
-        <thead>
-          <tr>
-            <th>Tên vật liệu</th>
-            <th>Danh mục</th>
-            <th>Giá</th>
-            <th>Số lượng tồn</th>
-          </tr>
-        </thead>
+      {/* SEARCH + FILTER */}
+      <div
+        style={{
+          background: "white",
+          padding: 20,
+          borderRadius: 10,
+          marginBottom: 20,
+          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+          display: "flex",
+          gap: 10,
+          flexWrap: "wrap",
+        }}
+      >
+        <input
+          type="text"
+          placeholder="🔎 Tìm theo tên vật liệu..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{
+            padding: 8,
+            borderRadius: 5,
+            border: "1px solid #ccc",
+            minWidth: 220,
+          }}
+        />
 
-        <tbody>
-          {filteredProducts.map((p) => (
-            <tr key={p._id}>
-              <td>{p.name}</td>
-              <td>{p.category?.name}</td>
-              <td>{p.price} đ</td>
-              <td>{p.quantity}</td>
-            </tr>
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          style={{
+            padding: 8,
+            borderRadius: 5,
+            border: "1px solid #ccc",
+          }}
+        >
+          <option value="">📂 Tất cả danh mục</option>
+
+          {categories.map((cat, index) => (
+            <option key={index} value={cat}>
+              {cat}
+            </option>
           ))}
+        </select>
+      </div>
 
-          {filteredProducts.length === 0 && (
-            <tr>
-              <td colSpan="4">Không tìm thấy vật liệu</td>
+      {/* TABLE */}
+      <div
+        style={{
+          background: "white",
+          padding: 20,
+          borderRadius: 10,
+          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+        }}
+      >
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+          }}
+        >
+          <thead>
+            <tr style={{ background: "#1976d2", color: "white" }}>
+              <th style={{ padding: 10 }}>Tên vật liệu</th>
+              <th style={{ padding: 10 }}>Danh mục</th>
+              <th style={{ padding: 10 }}>Giá</th>
+              <th style={{ padding: 10 }}>Số lượng tồn</th>
+              <th style={{ padding: 10 }}>Trạng thái</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {filteredProducts.map((p) => (
+              <tr
+                key={p._id}
+                style={{
+                  textAlign: "center",
+                  borderBottom: "1px solid #eee",
+                }}
+              >
+                <td style={{ padding: 10 }}>{p.name}</td>
+
+                <td>{p.category?.name}</td>
+
+                <td>{Number(p.price).toLocaleString()} đ</td>
+
+                <td>{p.quantity}</td>
+
+                <td>
+                  {p.quantity < 10 ? (
+                    <span
+                      style={{
+                        background: "#e53935",
+                        color: "white",
+                        padding: "4px 10px",
+                        borderRadius: 6,
+                        fontSize: 12,
+                      }}
+                    >
+                      Sắp hết
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        background: "#43a047",
+                        color: "white",
+                        padding: "4px 10px",
+                        borderRadius: 6,
+                        fontSize: 12,
+                      }}
+                    >
+                      Còn hàng
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+
+            {filteredProducts.length === 0 && (
+              <tr>
+                <td colSpan="5" style={{ padding: 20 }}>
+                  Không tìm thấy vật liệu
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

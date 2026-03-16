@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import axios from "../../utils/axiosConfig";
 
 function AdminDashboard() {
-
   const navigate = useNavigate();
 
   const [stats, setStats] = useState({
@@ -19,9 +18,7 @@ function AdminDashboard() {
   }, []);
 
   const fetchStats = async () => {
-
     try {
-
       const res = await axios.get("/reports/dashboard");
 
       setStats({
@@ -31,13 +28,9 @@ function AdminDashboard() {
         revenue: res.data.totalRevenue || 0,
         users: res.data.totalUsers || 0,
       });
-
     } catch (err) {
-
       console.log("Dashboard error:", err);
-
     }
-
   };
 
   const modules = [
@@ -77,46 +70,11 @@ function AdminDashboard() {
       description: "Quản lý nhà cung cấp vật liệu",
     },
     {
-      id: "importApprove",
-      icon: "✅",
-      title: "Duyệt nhập kho",
-      path: "/admin/imports",
-      description: "Duyệt phiếu nhập kho từ nhân viên kho",
-    },
-    {
-      id: "imports",
-      icon: "📦",
-      title: "Nhập kho",
-      path: "/imports",
-      description: "Theo dõi phiếu nhập kho",
-    },
-    {
-      id: "attendance",
-      icon: "🕒",
-      title: "Chấm công",
-      path: "/attendance",
-      description: "Quản lý chấm công nhân viên",
-    },
-    {
-      id: "salary",
-      icon: "💰",
-      title: "Lương",
-      path: "/salary",
-      description: "Tính lương và quản lý bảng lương",
-    },
-    {
       id: "reports",
       icon: "📊",
       title: "Thống kê & báo cáo",
       path: "/reports",
       description: "Xem thống kê hệ thống",
-    },
-    {
-      id: "logs",
-      icon: "📜",
-      title: "Nhật ký hệ thống",
-      path: "/system-logs",
-      description: "Theo dõi hoạt động hệ thống",
     },
   ];
 
@@ -127,15 +85,14 @@ function AdminDashboard() {
     <div
       style={{
         minHeight: "100vh",
-        background: "#f3f4f6",
+        background: "linear-gradient(135deg,#1e3a8a,#2563eb)",
         padding: "30px",
         fontFamily: "Arial",
       }}
     >
+      <h1 style={{ marginBottom: 5, color: "white" }}>🏢 Admin Dashboard</h1>
 
-      <h1 style={{ marginBottom: 5 }}>🏢 Admin Dashboard</h1>
-
-      <p style={{ color: "#6b7280", marginBottom: 30 }}>
+      <p style={{ color: "#cbd5f5", marginBottom: 30 }}>
         Hệ thống quản lý vật liệu xây dựng
       </p>
 
@@ -149,33 +106,29 @@ function AdminDashboard() {
           marginBottom: "30px",
         }}
       >
-
         <StatCard title="Vật liệu" value={stats.products} icon="🧱" />
         <StatCard title="Danh mục" value={stats.categories} icon="📂" />
         <StatCard title="Đơn hàng" value={stats.orders} icon="🧾" />
         <StatCard title="Doanh thu" value={stats.revenue} icon="💰" />
         <StatCard title="Nhân viên" value={stats.users} icon="👥" />
-
       </div>
 
       <div style={{ display: "flex", gap: "25px" }}>
-
         {/* SIDEBAR */}
 
         <div
           style={{
             width: "260px",
-            background: "white",
+            background: "#1e40af",
             borderRadius: "10px",
             padding: "15px",
-            boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+            color: "white",
+            boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
           }}
         >
-
           <h3 style={{ marginBottom: "10px" }}>Chức năng quản trị</h3>
 
           {modules.map((m) => {
-
             const active = m.id === selectedId;
 
             return (
@@ -190,17 +143,15 @@ function AdminDashboard() {
                   borderRadius: "6px",
                   border: "none",
                   cursor: "pointer",
-                  background: active ? "#2563eb" : "transparent",
-                  color: active ? "white" : "#111827",
+                  background: active ? "#3b82f6" : "transparent",
+                  color: "white",
                   fontSize: "14px",
                 }}
               >
                 {m.icon} {m.title}
               </button>
             );
-
           })}
-
         </div>
 
         {/* CONTENT */}
@@ -211,11 +162,12 @@ function AdminDashboard() {
             background: "white",
             borderRadius: "10px",
             padding: "25px",
-            boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+            boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
           }}
         >
-
-          <h2>{selected.icon} {selected.title}</h2>
+          <h2>
+            {selected.icon} {selected.title}
+          </h2>
 
           <p style={{ color: "#6b7280", marginBottom: "20px" }}>
             {selected.description}
@@ -235,33 +187,28 @@ function AdminDashboard() {
           >
             Mở trang quản lý
           </button>
-
         </div>
-
       </div>
-
     </div>
   );
 }
 
 function StatCard({ title, value, icon }) {
-
   return (
     <div
       style={{
-        background: "white",
+        background: "#dbeafe",
         padding: "20px",
         borderRadius: "10px",
-        boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
         textAlign: "center",
+        boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
       }}
     >
       <div style={{ fontSize: "30px" }}>{icon}</div>
-      <h3>{value}</h3>
-      <p style={{ color: "#6b7280" }}>{title}</p>
+      <h3 style={{ color: "#1e3a8a" }}>{value}</h3>
+      <p style={{ color: "#374151" }}>{title}</p>
     </div>
   );
-
 }
 
 export default AdminDashboard;

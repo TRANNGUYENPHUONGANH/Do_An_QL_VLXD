@@ -15,8 +15,8 @@ function StaffDashboard() {
         "Chọn vật liệu cần bán",
         "Nhập số lượng",
         "Hệ thống tự tính tổng tiền",
-        "Lưu đơn hàng"
-      ]
+        "Lưu đơn hàng",
+      ],
     },
     {
       id: "my-orders",
@@ -27,8 +27,8 @@ function StaffDashboard() {
       details: [
         "Xem danh sách đơn hàng",
         "Kiểm tra trạng thái đơn",
-        "Gửi đơn để admin duyệt"
-      ]
+        "Gửi đơn để admin duyệt",
+      ],
     },
     {
       id: "customers",
@@ -40,8 +40,8 @@ function StaffDashboard() {
         "Thêm khách hàng",
         "Sửa thông tin khách hàng",
         "Xóa khách hàng",
-        "Xem danh sách khách hàng"
-      ]
+        "Xem danh sách khách hàng",
+      ],
     },
     {
       id: "materials",
@@ -53,8 +53,8 @@ function StaffDashboard() {
         "Tên vật liệu",
         "Giá bán",
         "Số lượng tồn kho",
-        "Danh mục vật liệu"
-      ]
+        "Danh mục vật liệu",
+      ],
     },
     {
       id: "inventory",
@@ -62,10 +62,7 @@ function StaffDashboard() {
       icon: "📦",
       path: "/inventory",
       description: "Kiểm tra tồn kho vật liệu",
-      details: [
-        "Xem số lượng tồn kho",
-        "Cảnh báo vật liệu sắp hết"
-      ]
+      details: ["Xem số lượng tồn kho", "Cảnh báo vật liệu sắp hết"],
     },
     {
       id: "report",
@@ -73,10 +70,7 @@ function StaffDashboard() {
       icon: "📊",
       path: "/staff/report",
       description: "Xem doanh thu cá nhân",
-      details: [
-        "Tổng số đơn hàng",
-        "Tổng doanh thu cá nhân"
-      ]
+      details: ["Tổng số đơn hàng", "Tổng doanh thu cá nhân"],
     },
     {
       id: "attendance",
@@ -84,91 +78,93 @@ function StaffDashboard() {
       icon: "🕒",
       path: "/staff/attendance",
       description: "Check-in / Check-out",
-      details: [
-        "Check-in",
-        "Check-out",
-        "Xem lịch sử chấm công"
-      ]
-    }
+      details: ["Check-in", "Check-out", "Xem lịch sử chấm công"],
+    },
   ];
 
   const [selectedId, setSelectedId] = useState(modules[0].id);
-
   const selected = modules.find((m) => m.id === selectedId);
 
   return (
     <div
       style={{
+        display: "flex",
         minHeight: "100vh",
-        background: "#f3f4f6",
-        padding: "24px 32px"
+        background: "linear-gradient(135deg,#e0f2fe,#f8fafc)",
+        fontFamily: "Arial",
       }}
     >
-      <h1 style={{ marginBottom: 4 }}>👨‍💼 Dashboard Nhân Viên</h1>
-      <p style={{ marginBottom: 24, color: "#6b7280" }}>
-        Hệ thống bán vật liệu xây dựng </p>
-      <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
-        {/* SIDEBAR */}
+      {/* SIDEBAR */}
+
+      <div
+        style={{
+          width: 260,
+          background: "#1e3a8a",
+          color: "white",
+          padding: 20,
+          boxShadow: "3px 0 10px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h2 style={{ marginBottom: 25 }}>👨‍💼 Nhân viên</h2>
+
+        {modules.map((m) => {
+          const active = m.id === selectedId;
+
+          return (
+            <button
+              key={m.id}
+              onClick={() => setSelectedId(m.id)}
+              style={{
+                width: "100%",
+                textAlign: "left",
+                padding: "10px 12px",
+                marginBottom: 8,
+                borderRadius: 8,
+                border: "none",
+                cursor: "pointer",
+                background: active
+                  ? "linear-gradient(135deg,#3b82f6,#1d4ed8)"
+                  : "rgba(255,255,255,0.15)",
+                color: "#fff",
+                fontSize: 14,
+              }}
+            >
+              {m.icon} {m.title}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* CONTENT */}
+
+      <div style={{ flex: 1, padding: 40 }}>
+        <h1 style={{ marginBottom: 5, color: "#1e3a8a" }}>
+          📊 Dashboard Nhân Viên
+        </h1>
+
+        <p style={{ marginBottom: 30, color: "#64748b" }}>
+          Hệ thống bán vật liệu xây dựng
+        </p>
+
         <div
           style={{
-            width: 260,
             background: "#ffffff",
-            borderRadius: 8,
-            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-            padding: 12
+            borderRadius: 12,
+            padding: 25,
+            boxShadow: "0 5px 15px rgba(0,0,0,0.08)",
           }}
         >
-          <h3 style={{ margin: "4px 8px 12px", fontSize: 16 }}>
-            Chức năng nhân viên
-          </h3>
-
-          {modules.map((m) => {
-            const active = m.id === selectedId;
-
-            return (
-              <button
-                key={m.id}
-                onClick={() => setSelectedId(m.id)}
-                style={{
-                  width: "100%",
-                  textAlign: "left",
-                  padding: "8px 10px",
-                  marginBottom: 6,
-                  borderRadius: 6,
-                  border: "none",
-                  cursor: "pointer",
-                  backgroundColor: active ? "#2563eb" : "transparent",
-                  color: active ? "#ffffff" : "#111827",
-                  fontSize: 14
-                }}
-              >
-                {m.icon} {m.title}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* CONTENT */}
-        <div
-          style={{
-            flex: 1,
-            background: "#ffffff",
-            borderRadius: 8,
-            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-            padding: 20
-          }}
-        >
-          <h2 style={{ marginTop: 0, marginBottom: 8 }}>
+          <h2 style={{ marginTop: 0 }}>
             {selected.icon} {selected.title}
           </h2>
 
-          <p style={{ marginBottom: 16, color: "#4b5563" }}>
+          <p style={{ color: "#64748b", marginBottom: 20 }}>
             {selected.description}
           </p>
 
-          <ul style={{ paddingLeft: 20, marginBottom: 20 }}>
+          <ul style={{ paddingLeft: 20, marginBottom: 25 }}>
             {selected.details.map((item) => (
-              <li key={item} style={{ marginBottom: 4 }}>
+              <li key={item} style={{ marginBottom: 6 }}>
                 {item}
               </li>
             ))}
@@ -177,14 +173,14 @@ function StaffDashboard() {
           <button
             onClick={() => navigate(selected.path)}
             style={{
-              padding: "8px 16px",
-              borderRadius: 6,
+              padding: "10px 20px",
+              borderRadius: 8,
               border: "none",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
+              background: "linear-gradient(135deg,#3b82f6,#1d4ed8)",
+              color: "white",
               cursor: "pointer",
-              fontSize: 14,
-              fontWeight: 500
+              fontWeight: "bold",
+              boxShadow: "0 3px 10px rgba(0,0,0,0.2)",
             }}
           >
             Mở trang

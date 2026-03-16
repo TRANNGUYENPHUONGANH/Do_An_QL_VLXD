@@ -20,4 +20,12 @@ router.put(
   invoiceController.payInvoice,
 );
 
+// Xuất PDF hóa đơn (accountant + admin)
+router.get(
+  "/:id/pdf",
+  protect,
+  authorizeRoles("accountant", "admin"),
+  invoiceController.generateInvoicePdf,
+);
+
 module.exports = router;

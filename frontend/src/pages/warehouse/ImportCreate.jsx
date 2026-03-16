@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import axios from "../../utils/axiosConfig";
 
 function ImportCreate() {
-
   const [categories, setCategories] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [filteredMaterials, setFilteredMaterials] = useState([]);
@@ -18,61 +17,34 @@ function ImportCreate() {
 
   const user = JSON.parse(localStorage.getItem("user"));
 
-  /* ================= LOAD DATA ================= */
-
   useEffect(() => {
     fetchData();
     fetchImports();
   }, []);
 
   const fetchData = async () => {
-    try {
+    const catRes = await axios.get("/categories");
+    const matRes = await axios.get("/products");
 
-      const catRes = await axios.get("/categories");
-      const matRes = await axios.get("/products");
-
-      setCategories(catRes.data);
-      setMaterials(matRes.data);
-      setFilteredMaterials(matRes.data);
-
-    } catch (err) {
-
-      console.log(err);
-      alert("Lỗi load dữ liệu");
-
-    }
+    setCategories(catRes.data);
+    setMaterials(matRes.data);
+    setFilteredMaterials(matRes.data);
   };
-
-  /* ================= LOAD IMPORTS ================= */
 
   const fetchImports = async () => {
-    try {
+    const res = await axios.get("/imports");
 
-      const res = await axios.get("/imports");
+    const myImports = res.data.filter((imp) => {
+      const createdById =
+        typeof imp.createdBy === "object" ? imp.createdBy._id : imp.createdBy;
 
-      const myImports = res.data.filter((imp) => {
+      return createdById === user?.id;
+    });
 
-        const createdById =
-          typeof imp.createdBy === "object"
-            ? imp.createdBy._id
-            : imp.createdBy;
-
-        return createdById === user?.id;
-
-      });
-
-      setImports(myImports);
-
-    } catch (err) {
-
-      console.log("Load imports error:", err);
-
-    }
+    setImports(myImports);
   };
-  /* ================= FILTER MATERIAL ================= */
 
   useEffect(() => {
-
     if (!selectedCategory) {
       setFilteredMaterials(materials);
       return;
@@ -80,18 +52,13 @@ function ImportCreate() {
 
     const filtered = materials.filter(
       (m) =>
-        m.category === selectedCategory ||
-        m.category?._id === selectedCategory
+        m.category === selectedCategory || m.category?._id === selectedCategory,
     );
 
     setFilteredMaterials(filtered);
-
   }, [selectedCategory, materials]);
 
-  /* ================= ADD ITEM ================= */
-
   const addItem = () => {
-
     if (!selectedMaterial || !quantity || !price) {
       alert("Vui lòng nhập đủ thông tin");
       return;
@@ -113,257 +80,269 @@ function ImportCreate() {
     setPrice("");
   };
 
-  /* ================= REMOVE ITEM ================= */
-
   const removeItem = (index) => {
-
     const updated = items.filter((_, i) => i !== index);
     setItems(updated);
-
   };
-
-  /* ================= TOTAL ================= */
 
   const totalAmount = items.reduce((sum, item) => sum + item.total, 0);
 
-  /* ================= SUBMIT IMPORT ================= */
-
   const submitImport = async () => {
-
     if (items.length === 0) {
       alert("Chưa có vật liệu");
       return;
     }
 
-    try {
+    await axios.post("/imports", {
+      items: items.map((i) => ({
+        material: i.materialId,
+        quantity: i.quantity,
+        price: i.price,
+      })),
+    });
 
-      await axios.post("/imports", {
-        items: items.map((i) => ({
-          material: i.materialId,
-          quantity: i.quantity,
-          price: i.price,
-        })),
-      });
+    alert("Tạo phiếu nhập thành công");
 
-      alert("Tạo phiếu nhập thành công");
-
-      setItems([]);
-      fetchImports();
-
-    } catch (err) {
-
-      console.error(err);
-      alert("Lỗi tạo phiếu nhập");
-
-    }
+    setItems([]);
+    fetchImports();
   };
 
-  /* ================= STATUS COLOR ================= */
-
   const getStatusColor = (status) => {
-
     switch (status) {
       case "pending":
-        return "orange";
+        return "#f59e0b";
       case "approved":
-        return "green";
+        return "#10b981";
       case "rejected":
-        return "red";
+        return "#ef4444";
       default:
-        return "black";
+        return "#6b7280";
     }
-
   };
 
   return (
-
-    <div style={{ padding: 30 }}>
-
-      <h1>Tạo phiếu nhập kho</h1>
+    <div style={page}>
+      <h1 style={title}>📦 Tạo phiếu nhập kho</h1>
 
       {/* FORM */}
 
-      <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
+      <div style={card}>
+        <div style={formRow}>
+          <select
+            style={input}
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="">Chọn danh mục</option>
+            {categories.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
 
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-        >
-          <option value="">Chọn danh mục</option>
+          <select
+            style={input}
+            value={selectedMaterial}
+            onChange={(e) => setSelectedMaterial(e.target.value)}
+          >
+            <option value="">Chọn vật liệu</option>
 
-          {categories.map((c) => (
-            <option key={c._id} value={c._id}>
-              {c.name}
-            </option>
-          ))}
+            {filteredMaterials.map((m) => (
+              <option key={m._id} value={m._id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
 
-        </select>
+          <input
+            style={input}
+            type="number"
+            placeholder="Số lượng"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+          />
 
-        <select
-          value={selectedMaterial}
-          onChange={(e) => setSelectedMaterial(e.target.value)}
-        >
-          <option value="">Chọn vật liệu</option>
+          <input
+            style={input}
+            type="number"
+            placeholder="Giá nhập"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+          />
 
-          {filteredMaterials.map((m) => (
-            <option key={m._id} value={m._id}>
-              {m.name}
-            </option>
-          ))}
-
-        </select>
-
-        <input
-          type="number"
-          placeholder="Số lượng"
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-        />
-
-        <input
-          type="number"
-          placeholder="Giá nhập"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-        />
-
-        <button onClick={addItem}>
-          Thêm
-        </button>
-
+          <button style={addButton} onClick={addItem}>
+            + Thêm
+          </button>
+        </div>
       </div>
 
-      {/* TABLE ITEMS */}
+      {/* ITEMS */}
 
-      <h3>Danh sách vật liệu trong phiếu</h3>
+      <div style={card}>
+        <h3>Danh sách vật liệu</h3>
 
-      <table border="1" cellPadding="10" style={{ width: "100%" }}>
-
-        <thead>
-          <tr>
-            <th>Vật liệu</th>
-            <th>Số lượng</th>
-            <th>Giá</th>
-            <th>Tổng</th>
-            <th>Xóa</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          {items.map((item, index) => (
-
-            <tr key={index}>
-
-              <td>{item.name}</td>
-              <td>{item.quantity}</td>
-              <td>{item.price}</td>
-              <td>{item.total.toLocaleString()} đ</td>
-
-              <td>
-                <button
-                  onClick={() => removeItem(index)}
-                  style={{ color: "red" }}
-                >
-                  X
-                </button>
-              </td>
-
+        <table style={table}>
+          <thead>
+            <tr>
+              <th>Vật liệu</th>
+              <th>Số lượng</th>
+              <th>Giá</th>
+              <th>Tổng</th>
+              <th>Xóa</th>
             </tr>
+          </thead>
 
-          ))}
+          <tbody>
+            {items.map((item, index) => (
+              <tr key={index}>
+                <td>{item.name}</td>
+                <td>{item.quantity}</td>
+                <td>{item.price}</td>
+                <td>{item.total.toLocaleString()} đ</td>
 
-        </tbody>
+                <td>
+                  <button
+                    style={deleteButton}
+                    onClick={() => removeItem(index)}
+                  >
+                    X
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-      </table>
+        <h2 style={total}>Tổng tiền: {totalAmount.toLocaleString()} đ</h2>
 
-      <h2 style={{ marginTop: 20 }}>
-        Tổng tiền: {totalAmount.toLocaleString()} đ
-      </h2>
-
-      <button
-        onClick={submitImport}
-        style={{
-          marginTop: 20,
-          padding: "10px 20px",
-          background: "green",
-          color: "white",
-          border: "none",
-        }}
-      >
-        Gửi duyệt
-      </button>
+        <button style={submitButton} onClick={submitImport}>
+          Gửi duyệt
+        </button>
+      </div>
 
       {/* IMPORT LIST */}
 
-      <h2 style={{ marginTop: 50 }}>Danh sách phiếu đã gửi</h2>
+      <div style={card}>
+        <h2>📑 Phiếu nhập đã gửi</h2>
 
-      <table border="1" cellPadding="10" style={{ width: "100%" }}>
-
-        <thead>
-          <tr>
-            <th>Mã phiếu</th>
-            <th>Vật liệu</th>
-            <th>Số lượng</th>
-            <th>Giá</th>
-            <th>Tổng</th>
-            <th>Trạng thái</th>
-            <th>Ngày tạo</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          {imports.length === 0 ? (
-
+        <table style={table}>
+          <thead>
             <tr>
-              <td colSpan="7">Chưa có phiếu nhập</td>
+              <th>Mã phiếu</th>
+              <th>Vật liệu</th>
+              <th>Số lượng</th>
+              <th>Giá</th>
+              <th>Tổng</th>
+              <th>Trạng thái</th>
+              <th>Ngày tạo</th>
             </tr>
+          </thead>
 
-          ) : (
+          <tbody>
+            {imports.length === 0 ? (
+              <tr>
+                <td colSpan="7">Chưa có phiếu nhập</td>
+              </tr>
+            ) : (
+              imports.map((imp) =>
+                imp.items?.map((item, index) => (
+                  <tr key={imp._id + index}>
+                    <td>{imp._id}</td>
+                    <td>{item.material?.name}</td>
+                    <td>{item.quantity}</td>
+                    <td>{item.price}</td>
 
-            imports.map((imp) => (
+                    <td>{(item.quantity * item.price).toLocaleString()} đ</td>
 
-              imp.items?.map((item, index) => (
+                    <td
+                      style={{
+                        color: getStatusColor(imp.status),
+                        fontWeight: "bold",
+                      }}
+                    >
+                      {imp.status}
+                    </td>
 
-                <tr key={imp._id + index}>
-
-                  <td>{imp._id}</td>
-
-                  <td>{item.material?.name}</td>
-
-                  <td>{item.quantity}</td>
-
-                  <td>{item.price}</td>
-
-                  <td>{(item.quantity * item.price).toLocaleString()} đ</td>
-
-                  <td style={{
-                    color: getStatusColor(imp.status),
-                    fontWeight: "bold"
-                  }}>
-                    {imp.status}
-                  </td>
-
-                  <td>
-                    {new Date(imp.createdAt).toLocaleString()}
-                  </td>
-
-                </tr>
-
-              ))
-
-            ))
-
-          )}
-
-        </tbody>
-
-      </table>
-
+                    <td>{new Date(imp.createdAt).toLocaleString()}</td>
+                  </tr>
+                )),
+              )
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
-
   );
 }
+
+/* ================= STYLE ================= */
+
+const page = {
+  background: "#f0f7ff",
+  minHeight: "100vh",
+  padding: "30px",
+};
+
+const title = {
+  color: "#1e3a8a",
+  marginBottom: "20px",
+};
+
+const card = {
+  background: "white",
+  padding: "20px",
+  borderRadius: "12px",
+  marginBottom: "25px",
+  boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+};
+
+const formRow = {
+  display: "flex",
+  gap: "10px",
+  flexWrap: "wrap",
+};
+
+const input = {
+  padding: "8px",
+  borderRadius: "6px",
+  border: "1px solid #ccc",
+};
+
+const addButton = {
+  background: "#2563eb",
+  color: "white",
+  border: "none",
+  padding: "8px 15px",
+  borderRadius: "6px",
+  cursor: "pointer",
+};
+
+const submitButton = {
+  marginTop: "15px",
+  background: "#10b981",
+  color: "white",
+  border: "none",
+  padding: "10px 20px",
+  borderRadius: "6px",
+};
+
+const deleteButton = {
+  background: "#ef4444",
+  color: "white",
+  border: "none",
+  padding: "5px 10px",
+  borderRadius: "5px",
+};
+
+const total = {
+  marginTop: "15px",
+  color: "#2563eb",
+};
+
+const table = {
+  width: "100%",
+  borderCollapse: "collapse",
+};
 
 export default ImportCreate;

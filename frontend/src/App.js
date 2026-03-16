@@ -32,7 +32,6 @@ import AccountantDashboard from "./pages/accountant/AccountantDashboard";
 import InvoicePage from "./pages/accountant/InvoicePage";
 import AccountantInvoices from "./pages/accountant/AccountantInvoices";
 
-
 // Other pages
 import UserManagement from "./pages/UserManagement";
 import ProductManagement from "./pages/ProductManagement";
@@ -164,10 +163,8 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/accountant/invoices"
-          element={<AccountantInvoices />}
-        />
+        <Route path="/accountant/reports" element={<Reports />} />
+        <Route path="/accountant/invoices" element={<AccountantInvoices />} />
 
         {/* ================= CHỨC NĂNG CHUNG ================= */}
 

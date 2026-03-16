@@ -4,16 +4,13 @@ const Attendance = require("../models/Attendance.model");
 
 const ExcelJS = require("exceljs");
 const PDFDocument = require("pdfkit");
-
-
+const path = require("path");
 // ===============================
 // 1️⃣ TẠO BẢNG LƯƠNG THỦ CÔNG
 // ===============================
 
 exports.createSalary = async (req, res) => {
-
   try {
-
     const {
       userId,
       name,
@@ -27,17 +24,16 @@ exports.createSalary = async (req, res) => {
       penaltyAmount,
       penaltyDate,
       payDate,
-      totalSalary
+      totalSalary,
     } = req.body;
 
     if (!userId) {
       return res.status(400).json({
-        message: "Thiếu userId"
+        message: "Thiếu userId",
       });
     }
 
     const salary = await Salary.create({
-
       user: userId,
       name,
       address,
@@ -54,67 +50,53 @@ exports.createSalary = async (req, res) => {
 
       payDate,
 
-      totalSalary
-
+      totalSalary,
     });
 
     res.json(salary);
-
   } catch (error) {
-
     console.log("Create salary error:", error);
 
     res.status(500).json({
-      message: "Không thể lưu bảng lương"
+      message: "Không thể lưu bảng lương",
     });
-
   }
-
 };
-
 
 // ===============================
 // 2️⃣ TÍNH LƯƠNG THEO THÁNG
 // ===============================
 
 exports.calculateSalary = async (req, res) => {
-
   try {
-
     const { month, year } = req.body;
 
     const config = await SalaryConfig.findOne();
 
     if (!config) {
       return res.status(400).json({
-        message: "Chưa thiết lập cấu hình lương"
+        message: "Chưa thiết lập cấu hình lương",
       });
     }
 
     const attendances = await Attendance.find({
-
       createdAt: {
         $gte: new Date(year, month - 1, 1),
         $lte: new Date(year, month, 0),
-      }
-
+      },
     }).populate("user");
-
 
     const salaryMap = {};
 
     attendances.forEach((att) => {
-
       const userId = att.user._id.toString();
 
       if (!salaryMap[userId]) {
-
         salaryMap[userId] = {
           user: att.user._id,
           totalWorkDays: 0,
-          totalLateDays: 0
+          totalLateDays: 0,
         };
-
       }
 
       salaryMap[userId].totalWorkDays += 1;
@@ -122,14 +104,11 @@ exports.calculateSalary = async (req, res) => {
       if (!att.isValid) {
         salaryMap[userId].totalLateDays += 1;
       }
-
     });
-
 
     const results = [];
 
     for (const key in salaryMap) {
-
       const data = salaryMap[key];
 
       const totalSalary =
@@ -138,9 +117,7 @@ exports.calculateSalary = async (req, res) => {
         config.bonus -
         data.totalLateDays * config.penaltyPerLate;
 
-
       const saved = await Salary.create({
-
         user: data.user,
         month,
         year,
@@ -148,233 +125,198 @@ exports.calculateSalary = async (req, res) => {
         totalWorkDays: data.totalWorkDays,
         totalLateDays: data.totalLateDays,
 
-        totalSalary
-
+        totalSalary,
       });
 
       results.push(saved);
-
     }
 
     res.json(results);
-
   } catch (err) {
-
     console.log(err);
 
     res.status(500).json(err);
-
   }
-
 };
-
 
 // ===============================
 // 3️⃣ XEM TẤT CẢ BẢNG LƯƠNG
 // ===============================
 
 exports.getAllSalary = async (req, res) => {
-
   try {
-
-    const data = await Salary.find()
-      .populate("user", "username email");
+    const data = await Salary.find().populate("user", "username email");
 
     res.json(data);
-
   } catch (err) {
-
     res.status(500).json({
-      error: err.message
+      error: err.message,
     });
-
   }
-
 };
-
 
 // ===============================
 // 4️⃣ XEM LƯƠNG CÁ NHÂN
 // ===============================
 
 exports.getMySalary = async (req, res) => {
-
   try {
-
     const data = await Salary.find({
-      user: req.user._id
+      user: req.user._id,
     }).sort({
-      createdAt: -1
+      createdAt: -1,
     });
 
     res.json(data);
-
   } catch (err) {
-
     res.status(500).json({
-      error: err.message
+      error: err.message,
     });
-
   }
-
 };
-
 
 // ===============================
 // 5️⃣ ĐÁNH DẤU ĐÃ THANH TOÁN
 // ===============================
 
 exports.markAsPaid = async (req, res) => {
-
   try {
-
     const updated = await Salary.findByIdAndUpdate(
-
       req.params.id,
 
       { isPaid: true },
 
-      { new: true }
-
+      { new: true },
     );
 
     res.json(updated);
-
   } catch (err) {
-
     res.status(500).json({
-      error: err.message
+      error: err.message,
     });
-
   }
-
 };
-
 
 // ===============================
 // 6️⃣ XUẤT EXCEL
 // ===============================
 
 exports.exportExcel = async (req, res) => {
+  try {
+    const salaries = await Salary.find().populate("user", "username");
 
-  const salaries = await Salary.find()
-    .populate("user", "username email");
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Salary List");
 
-  const workbook = new ExcelJS.Workbook();
-  const worksheet = workbook.addWorksheet("Salary List");
+    worksheet.columns = [
+      { header: "Nhân viên", key: "username", width: 20 },
+      { header: "Địa chỉ", key: "address", width: 25 },
+      { header: "SĐT", key: "phone", width: 15 },
+      { header: "Vai trò", key: "role", width: 15 },
 
-  worksheet.columns = [
+      { header: "Lương cơ bản", key: "baseSalary", width: 15 },
+      { header: "Phụ cấp", key: "allowance", width: 15 },
+      { header: "Giờ làm", key: "totalHours", width: 12 },
 
-    { header: "Tên", key: "username", width: 20 },
-    { header: "Tháng", key: "month", width: 10 },
-    { header: "Năm", key: "year", width: 10 },
-    { header: "Tổng lương", key: "totalSalary", width: 20 },
-    { header: "Trạng thái", key: "isPaid", width: 20 },
+      { header: "Lý do phạt", key: "penaltyReason", width: 20 },
+      { header: "Tiền phạt", key: "penaltyAmount", width: 15 },
+      { header: "Ngày phạt", key: "penaltyDate", width: 15 },
 
-  ];
+      { header: "Ngày nhận lương", key: "payDate", width: 15 },
 
+      { header: "Tổng lương", key: "totalSalary", width: 20 },
+      { header: "Trạng thái", key: "status", width: 15 },
+    ];
 
-  salaries.forEach((s) => {
+    salaries.forEach((s) => {
+      worksheet.addRow({
+        username: s.user?.username,
 
-    worksheet.addRow({
+        address: s.address || "",
+        phone: s.phone || "",
+        role: s.role || "",
 
-      username: s.user?.username,
+        baseSalary: s.baseSalary || 0,
+        allowance: s.allowance || 0,
+        totalHours: s.totalHours || 0,
 
-      month: s.month || "",
-      year: s.year || "",
+        penaltyReason: s.penaltyReason || "",
+        penaltyAmount: s.penaltyAmount || 0,
 
-      totalSalary: s.totalSalary,
+        penaltyDate: s.penaltyDate
+          ? new Date(s.penaltyDate).toLocaleDateString()
+          : "",
 
-      isPaid: s.isPaid
-        ? "Đã thanh toán"
-        : "Chưa thanh toán"
+        payDate: s.payDate ? new Date(s.payDate).toLocaleDateString() : "",
 
+        totalSalary: s.totalSalary || 0,
+
+        status: s.isPaid ? "Đã thanh toán" : "Chưa thanh toán",
+      });
     });
 
-  });
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
 
+    res.setHeader("Content-Disposition", "attachment; filename=salary.xlsx");
 
-  res.setHeader(
-    "Content-Type",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-  );
+    await workbook.xlsx.write(res);
 
-  res.setHeader(
-    "Content-Disposition",
-    "attachment; filename=salary.xlsx"
-  );
+    res.end();
+  } catch (error) {
+    console.log(error);
 
-
-  await workbook.xlsx.write(res);
-
-  res.end();
-
+    res.status(500).json({
+      message: "Lỗi xuất Excel",
+    });
+  }
 };
-
 
 // ===============================
 // 7️⃣ XUẤT PDF
 // ===============================
 
 exports.exportPDF = async (req, res) => {
-
   try {
-
-    const salaries = await Salary.find()
-      .populate("user", "username");
-
-    if (!salaries.length) {
-
-      return res.status(400).json({
-        message: "Không có dữ liệu lương"
-      });
-
-    }
+    const salaries = await Salary.find().populate("user", "username");
 
     const doc = new PDFDocument({ margin: 30 });
 
     res.setHeader("Content-Type", "application/pdf");
 
-    res.setHeader(
-      "Content-Disposition",
-      "attachment; filename=salary.pdf"
-    );
+    res.setHeader("Content-Disposition", "attachment; filename=salary.pdf");
 
     doc.pipe(res);
 
-    doc.fontSize(18)
-      .text("BẢNG LƯƠNG NHÂN VIÊN", {
-        align: "center"
-      });
+    doc.fontSize(18).text("BẢNG LƯƠNG NHÂN VIÊN", { align: "center" });
 
     doc.moveDown();
 
-
     salaries.forEach((s, index) => {
-
       doc.fontSize(12).text(
-
-        `${index + 1}. ${s.user?.username} | ${s.totalSalary} | ${s.isPaid
-          ? "Đã thanh toán"
-          : "Chưa thanh toán"
-        }`
-
+        `${index + 1}. ${s.user?.username}
+        Địa chỉ: ${s.address || ""}
+        SĐT: ${s.phone || ""}
+        Vai trò: ${s.role || ""}
+        Lương cơ bản: ${s.baseSalary}
+        Phụ cấp: ${s.allowance}
+        Tiền phạt: ${s.penaltyAmount}
+        Tổng lương: ${s.totalSalary}
+        Trạng thái: ${s.isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
+        `,
       );
 
       doc.moveDown();
-
     });
 
     doc.end();
-
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({
-      message: "Lỗi xuất PDF"
+      message: "Lỗi xuất PDF",
     });
-
   }
-
 };
